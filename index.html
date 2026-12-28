@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Mileage-based vehicle maintenance tracker with a clean Threads-inspired interface and Google Sheets database sync." />
+  <meta name="theme-color" content="#0a0a0a" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Torque" />
+  <title>Torque — Vehicle Maintenance Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Left Rail (Threads-inspired) -->
+    <aside class="nav-rail" aria-label="Primary navigation">
+      <button class="brand-btn" data-nav="feed" aria-label="Torque Home" title="Torque">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M10.2 26.8A12 12 0 1 1 25.8 26.8" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
+          <path d="M18 18L24.5 11.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="18" cy="18" r="2.7" fill="currentColor" />
+          <path d="M18 27.5V31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <nav class="rail-links">
+        <button class="rail-btn is-active" data-nav="feed" aria-label="Feed" title="Feed">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+            <path d="M9.5 20.5v-6h5v6" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button class="rail-btn" data-nav="search" aria-label="Search" title="Search (/)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.7" stroke="currentColor" stroke-width="1.9" />
+            <path d="M16.2 16.2L20 20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button class="rail-btn rail-compose" id="railComposeBtn" aria-label="New log" title="Log service or mileage (N)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button class="rail-btn" data-nav="alerts" aria-label="Due alerts" title="Due Alerts">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 20.5s-7-4.5-7-10.2a4.3 4.3 0 0 1 7-3.3 4.3 4.3 0 0 1 7 3.3c0 5.7-7 10.2-7 10.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-dot" id="railAlertDot" hidden></span>
+        </button>
+
+        <button class="rail-btn" data-nav="garage" aria-label="Garage" title="Garage & Intervals">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8.2" r="3.6" stroke="currentColor" stroke-width="1.9" />
+            <path d="M5.2 19.3a6.8 6.8 0 0 1 13.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="rail-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle Light/Dark">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.5 14.3A7.8 7.8 0 0 1 9.7 4.5a7.8 7.8 0 1 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button class="rail-btn" data-nav="settings" aria-label="Settings & Sync" title="Google Sheets Sync & Settings">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5h16M4 12h11M4 16.5h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <span class="nav-dot dot-pending" id="railSyncDot" hidden></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Centered Column -->
+    <main class="main-stage">
+      <!-- Sticky Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-brand-btn" data-nav="feed" aria-label="Torque Home">
+            <svg class="brand-mark small" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M10.2 26.8A12 12 0 1 1 25.8 26.8" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" />
+              <path d="M18 18L24.5 11.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="18" cy="18" r="2.8" fill="currentColor" />
+              <path d="M18 27.5V31" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </button>
+          <h1 class="header-title" id="headerTitle">For you</h1>
+        </div>
+
+        <div class="header-actions">
+          <button class="sync-pill" id="headerSyncPill" title="Open Google Sheets sync settings">
+            <span class="sync-dot" id="headerSyncDot"></span>
+            <span id="headerSyncLabel">Local</span>
+          </button>
+          <button class="icon-btn mobile-only" id="mobileThemeBtn" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19.5 14.3A7.8 7.8 0 0 1 9.7 4.5a7.8 7.8 0 1 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button class="icon-btn mobile-only" data-nav="settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7.5h16M4 12h11M4 16.5h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Feed Frame -->
+      <div class="feed-card" id="appView" role="region" aria-live="polite">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </main>
+
+    <!-- Floating Desktop Compose Button (Threads bottom-right +) -->
+    <button class="fab-compose" id="fabComposeBtn" aria-label="Log maintenance or mileage" title="New log (N)">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-btn is-active" data-nav="feed" aria-label="Feed">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M9.5 20.5v-6h5v6" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button class="bottom-btn" data-nav="search" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.7" stroke="currentColor" stroke-width="1.9" />
+          <path d="M16.2 16.2L20 20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="bottom-btn bottom-compose" id="mobileComposeBtn" aria-label="Log service or mileage">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="bottom-btn" data-nav="alerts" aria-label="Due alerts">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 20.5s-7-4.5-7-10.2a4.3 4.3 0 0 1 7-3.3 4.3 4.3 0 0 1 7 3.3c0 5.7-7 10.2-7 10.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+        </svg>
+        <span class="nav-dot" id="mobileAlertDot" hidden></span>
+      </button>
+      <button class="bottom-btn" data-nav="garage" aria-label="Garage">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8.2" r="3.6" stroke="currentColor" stroke-width="1.9" />
+          <path d="M5.2 19.3a6.8 6.8 0 0 1 13.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Compose Modal (Service Log / Mileage Update) -->
+  <div class="modal-backdrop" id="composeModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <button class="text-btn" data-close="composeModal">Cancel</button>
+        <h2 class="modal-title" id="composeModalTitle">New thread</h2>
+        <button class="text-btn danger-text" id="composeDeleteBtn" hidden>Delete</button>
+        <span class="modal-head-spacer" id="composeHeadSpacer"></span>
+      </div>
+
+      <div class="segmented-control" role="tablist">
+        <button class="seg-btn is-active" data-compose-mode="service" role="tab">Log service</button>
+        <button class="seg-btn" data-compose-mode="mileage" role="tab">Update mileage</button>
+      </div>
+
+      <form id="composeForm" class="compose-form">
+        <input type="hidden" id="composeEditId" />
+        <div class="compose-thread">
+          <div class="thread-gutter">
+            <div class="avatar avatar-sm" id="composeAvatar"></div>
+            <div class="thread-line"></div>
+          </div>
+          <div class="compose-body">
+            <div class="compose-row-inline">
+              <label for="composeVehicle" class="sr-only">Vehicle</label>
+              <select id="composeVehicle" class="bare-select" required></select>
+              <span class="compose-current-odo" id="composeCurrentOdo"></span>
+            </div>
+
+            <div id="serviceFields">
+              <div class="chip-scroll" id="servicePresetChips"></div>
+              <input type="text" id="composeTitle" class="bare-input title-input" placeholder="What did you service? (e.g. Engine Oil & Filter)" />
+
+              <div class="form-grid-2">
+                <label class="field-box">
+                  <span class="field-label">Odometer</span>
+                  <input type="number" id="composeMileage" min="0" step="1" placeholder="48250" required />
+                </label>
+                <label class="field-box">
+                  <span class="field-label">Next interval (<span class="unit-label">km</span>)</span>
+                  <input type="number" id="composeInterval" min="0" step="100" placeholder="5000" />
+                </label>
+              </div>
+
+              <div class="form-grid-2">
+                <label class="field-box">
+                  <span class="field-label">Cost (<span class="currency-label">MYR</span>)</span>
+                  <input type="number" id="composeCost" min="0" step="0.01" placeholder="0.00" />
+                </label>
+                <label class="field-box">
+                  <span class="field-label">Date</span>
+                  <input type="date" id="composeDate" required />
+                </label>
+              </div>
+
+              <label class="field-box">
+                <span class="field-label">Workshop / Location</span>
+                <input type="text" id="composeWorkshop" placeholder="e.g. Perodua Service Centre or Home Garage" />
+              </label>
+
+              <label class="field-box">
+                <span class="field-label">Notes</span>
+                <textarea id="composeNotes" rows="2" placeholder="Parts used, oil viscosity, receipts, reminders…"></textarea>
+              </label>
+            </div>
+
+            <div id="mileageFields" hidden>
+              <div class="form-grid-2">
+                <label class="field-box">
+                  <span class="field-label">New odometer reading (<span class="unit-label">km</span>)</span>
+                  <input type="number" id="odoMileage" min="0" step="1" placeholder="48500" />
+                </label>
+                <label class="field-box">
+                  <span class="field-label">Date</span>
+                  <input type="date" id="odoDate" />
+                </label>
+              </div>
+              <label class="field-box">
+                <span class="field-label">Trip note (optional)</span>
+                <textarea id="odoNotes" rows="2" placeholder="e.g. Morning commute, weekend highway trip…"></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="compose-thread compose-preview-row">
+          <div class="thread-gutter">
+            <div class="avatar avatar-xs subtle-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="compose-preview-text" id="composePreview">
+            Next due mileage will update automatically.
+          </div>
+          <button type="submit" class="pill-submit" id="composeSubmitBtn">Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vehicle Modal -->
+  <div class="modal-backdrop" id="vehicleModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="vehicleModalTitle">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <button class="text-btn" data-close="vehicleModal">Cancel</button>
+        <h2 class="modal-title" id="vehicleModalTitle">Add vehicle</h2>
+        <button class="text-btn danger-text" id="vehicleDeleteBtn" hidden>Delete</button>
+        <span class="modal-head-spacer" id="vehicleHeadSpacer"></span>
+      </div>
+
+      <form id="vehicleForm" class="sheet-form">
+        <input type="hidden" id="vehicleId" />
+        <div class="form-grid-2">
+          <label class="field-box">
+            <span class="field-label">Nickname</span>
+            <input type="text" id="vehicleName" placeholder="e.g. Myvi Daily" required />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Plate number</span>
+            <input type="text" id="vehiclePlate" placeholder="e.g. ABC 1234" required />
+          </label>
+        </div>
+        <div class="form-grid-3">
+          <label class="field-box">
+            <span class="field-label">Make</span>
+            <input type="text" id="vehicleMake" placeholder="Perodua" />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Model</span>
+            <input type="text" id="vehicleModel" placeholder="Myvi 1.5 AV" />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Year</span>
+            <input type="number" id="vehicleYear" min="1950" max="2035" placeholder="2022" />
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field-box">
+            <span class="field-label">Type</span>
+            <select id="vehicleType">
+              <option value="car">Car</option>
+              <option value="motorcycle">Motorcycle</option>
+              <option value="suv">SUV / MPV</option>
+              <option value="truck">Truck / Van</option>
+            </select>
+          </label>
+          <label class="field-box">
+            <span class="field-label">Current mileage (<span class="unit-label">km</span>)</span>
+            <input type="number" id="vehicleMileage" min="0" step="1" placeholder="0" required />
+          </label>
+        </div>
+        <label class="field-box">
+          <span class="field-label">Notes</span>
+          <textarea id="vehicleNotes" rows="2" placeholder="Insurance month, oil spec, tire size…"></textarea>
+        </label>
+        <div class="sheet-footer">
+          <button type="submit" class="pill-submit full-width">Save vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rule Modal (Maintenance Interval) -->
+  <div class="modal-backdrop" id="ruleModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="ruleModalTitle">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <button class="text-btn" data-close="ruleModal">Cancel</button>
+        <h2 class="modal-title" id="ruleModalTitle">Maintenance rule</h2>
+        <button class="text-btn danger-text" id="ruleDeleteBtn" hidden>Delete</button>
+        <span class="modal-head-spacer" id="ruleHeadSpacer"></span>
+      </div>
+
+      <form id="ruleForm" class="sheet-form">
+        <input type="hidden" id="ruleId" />
+        <label class="field-box">
+          <span class="field-label">Vehicle</span>
+          <select id="ruleVehicle" required></select>
+        </label>
+        <div class="form-grid-2">
+          <label class="field-box">
+            <span class="field-label">Service label</span>
+            <input type="text" id="ruleLabel" placeholder="e.g. Engine Oil & Filter" required />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Category</span>
+            <select id="ruleType">
+              <option value="engine_oil">Engine Oil</option>
+              <option value="brake_pad">Brake Pads</option>
+              <option value="tire_rotation">Tires / Alignment</option>
+              <option value="air_filter">Air / Cabin Filter</option>
+              <option value="chain_lube">Chain & Sprocket</option>
+              <option value="cvt_fluid">Gearbox / CVT Fluid</option>
+              <option value="spark_plug">Spark Plug / Coolant</option>
+              <option value="battery">Battery</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid-3">
+          <label class="field-box">
+            <span class="field-label">Interval (<span class="unit-label">km</span>)</span>
+            <input type="number" id="ruleInterval" min="100" step="100" placeholder="5000" required />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Last done (<span class="unit-label">km</span>)</span>
+            <input type="number" id="ruleLastMileage" min="0" step="1" placeholder="45000" required />
+          </label>
+          <label class="field-box">
+            <span class="field-label">Warn before</span>
+            <input type="number" id="ruleWarnKm" min="50" step="50" placeholder="500" />
+          </label>
+        </div>
+        <label class="field-box">
+          <span class="field-label">Notes</span>
+          <input type="text" id="ruleNotes" placeholder="e.g. 0W-20 fully synthetic" />
+        </label>
+        <div class="sheet-footer">
+          <button type="submit" class="pill-submit full-width">Save interval rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
